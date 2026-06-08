@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+
+BUNDLE_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+HTML_FILE="$BUNDLE_DIR/Resources/app/index.html"
+
+if [ ! -f "$HTML_FILE" ]; then
+  osascript -e 'display alert "Phonic Go" message "应用资源缺失，无法找到 index.html。" as critical'
+  exit 1
+fi
+
+open "$HTML_FILE"

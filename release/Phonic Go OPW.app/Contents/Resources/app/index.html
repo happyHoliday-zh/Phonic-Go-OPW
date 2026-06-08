@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phonic Go</title>
+<style>
+  :root {
+    --bg: #f0f4ff;
+    --card-bg: #ffffff;
+    --primary: #5c6ef8;
+    --primary-light: #eef0ff;
+    --accent: #ff6b6b;
+    --accent2: #ffd93d;
+    --accent3: #6bcb77;
+    --text: #2d3048;
+    --text-muted: #8b91b5;
+    --shadow: 0 8px 32px rgba(92,110,248,0.13);
+    --radius: 20px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Avenir Next", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-top: 24px;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    top: -30%;
+    left: -20%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(circle, rgba(92,110,248,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -20%;
+    right: -10%;
+    width: 50%;
+    height: 50%;
+    background: radial-gradient(circle, rgba(255,107,107,0.10) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  #app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 540px;
+    padding: 20px 20px 0;
+    padding-bottom: max(60px, calc(env(safe-area-inset-bottom) + 40px));
+  }
+  .screen { display: none; animation: fadeUp 0.4s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .game-title {
+    font-family: "Trebuchet MS", "Avenir Next", "PingFang SC", sans-serif;
+    font-size: 2.6rem;
+    color: var(--primary);
+    text-align: center;
+    margin-bottom: 3px;
+    letter-spacing: -0.5px;
+    text-shadow: 0 4px 16px rgba(92,110,248,0.18);
+  }
+  .game-subtitle {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 28px;
+  }
+  .group-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .group-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    border: 3px solid transparent;
+    box-shadow: var(--shadow);
+    transition: all 0.22s ease;
+    user-select: none;
+  }
+  .group-card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(92,110,248,0.18); }
+  .group-card.selected { border-color: var(--primary); background: var(--primary-light); }
+  .group-card-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Trebuchet MS", "Avenir Next", sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    color: #fff;
+  }
+  .icon-1 { background: linear-gradient(135deg, #5c6ef8, #8b9dff); }
+  .icon-2 { background: linear-gradient(135deg, #ff6b6b, #ffaa6b); }
+  .icon-3 { background: linear-gradient(135deg, #6bcb77, #4db8a5); }
+  .icon-4 { background: linear-gradient(135deg, #f7b731, #fd9644); }
+  .icon-5 { background: linear-gradient(135deg, #d980fa, #9b59b6); }
+  .icon-6 { background: linear-gradient(135deg, #27c2d8, #5c6ef8); }
+  .icon-7 { background: linear-gradient(135deg, #ff8f6b, #f7b731); }
+  .group-card-info { flex: 1; }
+  .group-card-name {
+    font-family: "Trebuchet MS", "Avenir Next", sans-serif;
+    font-size: 1.15rem;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+  .group-card-desc { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
+  .group-card-check {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 2.5px solid #d0d5f5;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .group-card.selected .group-card-check {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+  .group-card-check svg { display: none; }
+  .group-card.selected .group-card-check svg { display: block; }
+  .start-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #5c6ef8 0%, #7c8dff 100%);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-family: "Trebuchet MS", "Avenir Next", sans-serif;
+    font-size: 1.3rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(92,110,248,0.35);
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(92,110,248,0.45); }
+  .start-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .game-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    gap: 12px;
+  }
+  .score-display {
+    background: var(--card-bg);
+    border-radius: 50px;
+    padding: 8px 18px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: var(--shadow);
+    font-family: "Trebuchet MS", "Avenir Next", sans-serif;
+    font-size: 1.1rem;
+    color: var(--text);
+    font-weight: 800;
+  }
+  .score-star { color: var(--accent2); font-size: 1.2rem; }
+  .score-val { color: var(--primary); }
+  .progress-wrap {
+    flex: 1;
+    background: #e2e6ff;
+    border-radius: 50px;
+    height: 12px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #5c6ef8, #ff6b6b);
+    border-radius: 50px;
+    transition: width 0.5s cubic-bezier(.4,2,.6,1);
+    width: 0%;
+  }
+  .score-target { font-size: 0.82rem; color: var(--text-muted); font-weight: 700; white-space: nowrap; }
+  .play-area {
+    background: var(--card-bg);
+    border-radius: 28px;
+    padding: 40px 28px 32px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    margin-bottom: 22px;
+    position: relative;
+  }
+  .play-prompt {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-bottom: 22px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .play-btn {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #5c6ef8 0%, #7c8dff 100%);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    box-shadow: 0 8px 32px rgba(92,110,248,0.38), 0 0 0 0 rgba(92,110,248,0.25);
+    transition: all 0.18s ease;
+    animation: pulse 2.5s ease-in-out infinite;
+  }
+  .play-btn:hover { transform: scale(1.06); box-shadow: 0 12px 40px rgba(92,110,248,0.48); }
+  .play-btn:active { transform: scale(0.97); }
+  .play-btn svg { width: 52px; height: 52px; fill: white; margin-left: 8px; }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 8px 32px rgba(92,110,248,0.38), 0 0 0 0 rgba(92,110,248,0.25); }
+    50% { box-shadow: 0 8px 32px rgba(92,110,248,0.38), 0 0 0 18px rgba(92,110,248,0); }
+  }
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .opt-btn {
+    background: var(--card-bg);
+    border: 3px solid #e2e6ff;
+    border-radius: 18px;
+    padding: 18px 8px;
+    font-family: "Trebuchet MS", "Avenir Next", sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--text);
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(92,110,248,0.08);
+    transition: all 0.18s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .opt-btn.option-image {
+    padding: 10px 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    min-height: 132px;
+  }
+  .opt-btn.option-image .opt-image {
+    width: 100%;
+    max-height: 82px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: #f8f9ff;
+  }
+  .opt-btn.option-image .opt-label {
+    font-size: 0.92rem;
+    line-height: 1.1;
+    word-break: break-word;
+  }
+  .opt-btn:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--primary); box-shadow: 0 8px 24px rgba(92,110,248,0.22); }
+  .opt-btn:active:not(:disabled) { transform: scale(0.97); }
+  .opt-btn.correct {
+    background: linear-gradient(135deg, #6bcb77, #4db8a5);
+    border-color: #6bcb77;
+    color: #fff;
+    animation: popIn 0.3s ease;
+  }
+  .opt-btn.wrong {
+    background: #f5f5f5;
+    border-color: #e0e0e0;
+    color: #bbb;
+    cursor: not-allowed;
+  }
+  .opt-btn.selected-multi {
+    background: linear-gradient(135deg, #5c6ef8, #7c8dff);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.92); }
+    60% { transform: scale(1.07); }
+    100% { transform: scale(1); }
+  }
+  .back-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    background: transparent;
+    color: var(--text-muted);
+    border: 2px solid #d0d5f5;
+    border-radius: var(--radius);
+    font-family: "Trebuchet MS", "Avenir Next", sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .back-btn:hover {
+    background: #e2e6ff;
+    color: var(--primary);
+    border-color: var(--primary);
+  }
+  .star-container {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 999;
+  }
+  .star-particle {
+    position: absolute;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    animation: starFly 0.9s ease-out forwards;
+  }
+  @keyframes starFly {
+    0%   { opacity: 1; transform: translate(0,0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.2); }
+  }
+  .end-card {
+    background: var(--card-bg);
+    border-radius: 28px;
+    padding: 44px 32px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .end-trophy {
+    font-size: 5rem;
+    margin-bottom: 16px;
+    animation: trophySpin 0.6s ease;
+  }
+  @keyframes trophySpin {
+    0%   { transform: scale(0) rotate(-30deg); }
+    70%  { transform: scale(1.15) rotate(5deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  .end-title {
+    font-family: "Trebuchet MS", "Avenir Next", sans-serif;
+    font-size: 2.2rem;
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+  .end-sub {
+    color: var(--text-muted);
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 32px;
+  }
+  .end-btn {
+    display: inline-block;
+    padding: 14px 40px;
+    background: linear-gradient(135deg, #5c6ef8, #7c8dff);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    font-family: "Trebuchet MS", "Avenir Next", sans-serif;
+    font-size: 1.2rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(92,110,248,0.35);
+    transition: all 0.2s;
+    margin: 6px;
+  }
+  .end-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(92,110,248,0.45); }
+  .end-btn.outline {
+    background: transparent;
+    color: var(--primary);
+    border: 2.5px solid var(--primary);
+    box-shadow: none;
+  }
+  .end-btn.outline:hover { background: var(--primary-light); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="screen-select" class="screen active">
+    <div class="game-title">Phonic Go</div>
+    <div class="game-subtitle">Choose groups to practice</div>
+    <div class="group-grid" id="group-grid"></div>
+    <button class="start-btn" id="start-btn" disabled onclick="startGame()">Start Game</button>
+  </div>
+  <div id="screen-game" class="screen">
+    <div class="game-header">
+      <div class="score-display">
+        <span class="score-star">&#9733;</span>
+        <span id="score-val" class="score-val">0</span>
+        <span id="score-target" class="score-target">/ 0</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+    </div>
+    <div class="play-area">
+      <div class="play-prompt" id="play-prompt">What sound do you hear?</div>
+      <button class="play-btn" id="play-btn" onclick="playCurrentSound()">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+    </div>
+    <div class="options-grid" id="options-grid"></div>
+    <button class="back-btn" onclick="showScreen('screen-select')">BACK TO MENU</button>
+  </div>
+  <div id="screen-end" class="screen">
+    <div class="end-card">
+      <div class="end-trophy">&#127942;</div>
+      <div class="end-title">You Did It!</div>
+      <div class="end-sub" id="end-msg">Amazing job! You reached 10 points!</div>
+      <button class="end-btn" onclick="startGame()">Play Again</button>
+      <button class="end-btn outline" onclick="showScreen('screen-select')">Change Groups</button>
+    </div>
+  </div>
+</div>
+<div class="star-container" id="star-container"></div>
+<script src="./opw1-data.js"></script>
+<script>
+const LEGACY_GROUPS = [
+  {
+    id: 1,
+    name: 'Short Vowels',
+    desc: 'a  e  i  o  u',
+    iconClass: 'icon-1',
+    iconLabel: 'Aa',
+    sounds: [
+      { label: 'a', file: 'sound_a' },
+      { label: 'e', file: 'sound_e' },
+      { label: 'i', file: 'sound_i' },
+      { label: 'o', file: 'sound_o' },
+      { label: 'u', file: 'sound_u' }
+    ]
+  },
+  {
+    id: 2,
+    name: 'Magic-e (Long Vowels)',
+    desc: 'a_e  i_e  o_e  u_e',
+    iconClass: 'icon-2',
+    iconLabel: 'Ee',
+    sounds: [
+      { label: 'a_e', file: 'sound_ai' },
+      { label: 'i_e', file: 'sound_ie' },
+      { label: 'o_e', file: 'sound_oa' },
+      { label: 'u_e', file: 'sound_ue' }
+    ]
+  },
+  {
+    id: 3,
+    name: 'R-Controlled Vowels',
+    desc: 'ar  or  er  ir  ur',
+    iconClass: 'icon-3',
+    iconLabel: 'Rr',
+    sounds: [
+      { label: 'ar', file: 'sound_ar' },
+      { label: 'or', file: 'sound_or' },
+      { label: 'er', file: 'sound_er' },
+      { label: 'ir', file: 'sound_er' },
+      { label: 'ur', file: 'sound_er' }
+    ]
+  },
+  {
+    id: 4,
+    name: 'Vowel Teams',
+    desc: 'ee  ea  ai  ay  oa',
+    iconClass: 'icon-4',
+    iconLabel: 'Ai',
+    sounds: [
+      { label: 'ee', file: 'sound_ee' },
+      { label: 'ea', file: 'sound_ee' },
+      { label: 'ai', file: 'sound_ai' },
+      { label: 'ay', file: 'sound_ai' },
+      { label: 'oa', file: 'sound_oa' }
+    ]
+  },
+  {
+    id: 5,
+    name: 'More Vowel Teams',
+    desc: 'ou  oo  igh  ie',
+    iconClass: 'icon-5',
+    iconLabel: 'Ou',
+    sounds: [
+      { label: 'ou', file: 'sound_ou' },
+      { label: 'oo', files: ['sound_ooo', 'sound_oo'] },
+      { label: 'igh', file: 'sound_ie' },
+      { label: 'ie', file: 'sound_ie' }
+    ]
+  }
+];
+
+const OPW1_SOUND_ITEMS = (window.OPW1_SOUNDS || []).map((item, index) => ({
+  id: `opw1-sound-${index}`,
+  label: item.label,
+  word: item.word,
+  audio: item.audio,
+  image: item.image
+}));
+
+const OPW1_WORD_ITEMS = (window.OPW1_WORDS || []).map((item, index) => ({
+  id: `opw1-word-${index}`,
+  label: item.word,
+  word: item.word,
+  audio: item.audio,
+  image: item.image,
+  unit: item.unit
+}));
+
+const GROUPS = [
+  ...LEGACY_GROUPS,
+  {
+    id: 101,
+    name: 'OPW1 Sounds',
+    desc: 'A-Z letter sounds',
+    iconClass: 'icon-6',
+    iconLabel: 'A-Z',
+    kind: 'opw1-sounds'
+  },
+  {
+    id: 102,
+    name: 'OPW1 Vocabulary',
+    desc: '20 random words each round',
+    iconClass: 'icon-7',
+    iconLabel: '10',
+    kind: 'opw1-vocab'
+  }
+];
+
+const AUDIO_BASE = './individualsound/';
+
+let selectedGroupId = null;
+let activeSounds = [];
+let questionQueue = [];
+let currentQ = null;
+let score = 0;
+let totalQuestions = 0;
+let answeredQuestions = 0;
+let audioCtx = null;
+let autoPlayTimer = null;
+let currentPromptAudio = null;
+let lastAudioSrc = null;
+let questionLocked = false;
+let selectedCorrectIds = new Set();
+
+function getAudioCtx() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+function playFile(src) {
+  if (currentPromptAudio) {
+    currentPromptAudio.pause();
+    currentPromptAudio.currentTime = 0;
+  }
+  currentPromptAudio = new Audio(src);
+  currentPromptAudio.play().catch(error => {
+    console.warn('Audio play failed:', error);
+  });
+}
+
+function playSound(sound) {
+  const choices = sound.audioCandidates && sound.audioCandidates.length
+    ? sound.audioCandidates
+    : sound.files && sound.files.length
+      ? sound.files
+      : sound.file
+        ? [sound.file]
+        : sound.audio
+          ? [sound.audio]
+          : [];
+  if (choices.length === 0) return;
+  let selected = choices[Math.floor(Math.random() * choices.length)];
+  if (choices.length > 1 && selected === lastAudioSrc) {
+    selected = choices.find(file => file !== lastAudioSrc) || selected;
+  }
+  lastAudioSrc = selected;
+  if (selected.startsWith('http') || selected.startsWith('./') || selected.startsWith('/')) {
+    playFile(selected);
+  } else {
+    playFile(AUDIO_BASE + selected + '.mp3');
+  }
+}
+
+function playCorrectSound() {
+  const ctx = getAudioCtx();
+  ctx.resume().then(() => {
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, t);
+    osc.frequency.setValueAtTime(1100, t + 0.1);
+    gain.gain.setValueAtTime(0.4, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+    osc.start(t); osc.stop(t + 0.4);
+  });
+}
+
+function playWrongSound() {
+  const ctx = getAudioCtx();
+  ctx.resume().then(() => {
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(300, t);
+    osc.frequency.linearRampToValueAtTime(200, t + 0.3);
+    gain.gain.setValueAtTime(0.3, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    osc.start(t); osc.stop(t + 0.3);
+  });
+}
+
+function burst(x, y) {
+  const container = document.getElementById('star-container');
+  const colors = ['#ffd93d','#ff6b6b','#5c6ef8','#6bcb77','#ff9ff3','#48dbfb'];
+  for (let i = 0; i < 18; i++) {
+    const particle = document.createElement('div');
+    particle.className = 'star-particle';
+    const angle = (i / 18) * Math.PI * 2;
+    const distance = 80 + Math.random() * 60;
+    const tx = Math.cos(angle) * distance;
+    const ty = Math.sin(angle) * distance;
+    particle.style.cssText = `
+      left: ${x}px; top: ${y}px;
+      background: ${colors[i % colors.length]};
+      --tx: ${tx}px; --ty: ${ty}px;
+    `;
+    container.appendChild(particle);
+    setTimeout(() => particle.remove(), 900);
+  }
+}
+
+function showScreen(screenId) {
+  if (autoPlayTimer) {
+    clearTimeout(autoPlayTimer);
+    autoPlayTimer = null;
+  }
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+}
+
+function renderGroups() {
+  const grid = document.getElementById('group-grid');
+  grid.innerHTML = '';
+  GROUPS.forEach((group) => {
+    const card = document.createElement('div');
+    card.className = 'group-card';
+    card.dataset.id = group.id;
+    card.innerHTML = `
+      <div class="group-card-icon ${group.iconClass}">${group.iconLabel}</div>
+      <div class="group-card-info">
+        <div class="group-card-name">${group.name}</div>
+        <div class="group-card-desc">${group.desc}</div>
+      </div>
+      <div class="group-card-check">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
+          <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+        </svg>
+      </div>
+    `;
+    card.onclick = () => toggleGroup(group.id);
+    grid.appendChild(card);
+  });
+}
+
+function toggleGroup(id) {
+  const cards = document.querySelectorAll('.group-card');
+  if (selectedGroupId === id) {
+    selectedGroupId = null;
+    cards.forEach(card => card.classList.remove('selected'));
+  } else {
+    selectedGroupId = id;
+    cards.forEach(card => {
+      card.classList.toggle('selected', Number(card.dataset.id) === id);
+    });
+  }
+  document.getElementById('start-btn').disabled = selectedGroupId === null;
+}
+
+function updateProgressDisplay() {
+  document.getElementById('score-val').textContent = score;
+  document.getElementById('score-target').textContent = `/ ${totalQuestions}`;
+  const progressPercent = totalQuestions === 0
+    ? 0
+    : (answeredQuestions / totalQuestions) * 100;
+  document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+}
+
+function getSoundKey(sound) {
+  if (sound.files && sound.files.length) {
+    return `files:${[...sound.files].sort().join('|')}`;
+  }
+  return `file:${sound.file}`;
+}
+
+function buildQuestionQueue(sounds) {
+  const groups = new Map();
+
+  sounds.forEach(sound => {
+    const key = getSoundKey(sound);
+    if (!groups.has(key)) {
+        groups.set(key, { key, prompt: sound, correctIds: [] });
+      }
+      const entry = groups.get(key);
+      if (!entry.correctIds.includes(sound.label)) {
+        entry.correctIds.push(sound.label);
+      }
+    });
+
+  const uniqueLabels = [...new Set(sounds.map(sound => sound.label))];
+  return [...groups.values()].map(entry => ({
+    id: entry.key,
+    mode: 'legacy',
+    prompt: entry.prompt,
+    correctIds: entry.correctIds,
+    optionPool: uniqueLabels.map(label => ({ id: label, label, type: 'text' })),
+    optionCount: Math.min(9, uniqueLabels.length),
+    promptText: 'What sound do you hear?'
+  }));
+}
+
+function shuffle(list) {
+  return [...list].sort(() => Math.random() - 0.5);
+}
+
+function sample(list, count) {
+  return shuffle(list).slice(0, Math.min(count, list.length));
+}
+
+function buildOpw1SoundQueue(items) {
+  const optionPool = OPW1_SOUND_ITEMS.map(item => ({
+    id: item.label,
+    label: item.label,
+    type: 'text'
+  }));
+  return shuffle(items).map(item => ({
+    id: item.id,
+    mode: 'opw1-sounds',
+    prompt: { audio: item.audio, label: item.word },
+    correctIds: [item.label],
+    optionPool,
+    optionCount: 4,
+    promptText: 'What letter sound do you hear?'
+  }));
+}
+
+function buildOpw1VocabQueue(items) {
+  const optionPool = items.map(item => ({
+    id: item.word,
+    label: item.word,
+    image: item.image,
+    type: 'mixed'
+  }));
+  return items.map(item => ({
+    id: item.id,
+    mode: 'opw1-vocab',
+    prompt: { audio: item.audio, label: item.word },
+    correctIds: [item.word],
+    optionPool,
+    optionCount: 4,
+    displayMode: Math.random() < 0.85 ? 'image' : 'text',
+    promptText: 'What word do you hear?'
+  }));
+}
+
+function buildQuestionQueueForGroup(group) {
+  if (group.kind === 'opw1-sounds') return buildOpw1SoundQueue(OPW1_SOUND_ITEMS);
+  if (group.kind === 'opw1-vocab') return buildOpw1VocabQueue(sample(OPW1_WORD_ITEMS, 20));
+  return buildQuestionQueue(group.sounds || []);
+}
+
+function getPromptTextForQuestion(q) {
+  return q && q.promptText ? q.promptText : 'What sound do you hear?';
+}
+
+function buildOptionsForQuestion(q) {
+  const correctSet = new Set(q.correctIds);
+  const correct = q.optionPool.filter(option => correctSet.has(option.id));
+  const wrong = shuffle(q.optionPool.filter(option => !correctSet.has(option.id)));
+  const targetCount = Math.min(q.optionCount || 4, q.optionPool.length);
+  const options = [...correct];
+  while (options.length < targetCount && wrong.length > 0) {
+    options.push(wrong.shift());
+  }
+  const mixed = shuffle(options);
+  return mixed.map(option => ({
+    ...option,
+    displayType: q.mode === 'opw1-vocab' ? q.displayMode : 'text'
+  }));
+}
+
+function renderQuestionPrompt() {
+  document.getElementById('play-prompt').textContent = getPromptTextForQuestion(currentQ);
+}
+
+function highlightCorrectButtons() {
+  document.querySelectorAll('.opt-btn').forEach(button => {
+    if (currentQ.correctIds.includes(button.dataset.optionId)) {
+      button.classList.remove('selected-multi');
+      button.classList.add('correct');
+    }
+    button.disabled = true;
+  });
+}
+
+function finishQuestion(button, isCorrect) {
+  questionLocked = true;
+  answeredQuestions++;
+  if (isCorrect) score++;
+  updateProgressDisplay();
+  highlightCorrectButtons();
+  if (isCorrect) {
+    playCorrectSound();
+    const rect = button.getBoundingClientRect();
+    burst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    setTimeout(nextQuestion, 700);
+  } else {
+    playWrongSound();
+    setTimeout(nextQuestion, 1200);
+  }
+}
+
+function renderOptions() {
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  const opts = buildOptionsForQuestion(currentQ);
+  grid.style.gridTemplateColumns = opts.length <= 4 ? 'repeat(2, 1fr)' : 'repeat(3, 1fr)';
+
+  opts.forEach(option => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.dataset.optionId = option.id;
+    if (option.displayType === 'image') {
+      btn.classList.add('option-image');
+      btn.innerHTML = `
+        <img class="opt-image" src="${option.image}" alt="${option.label}">
+      `;
+    } else {
+      btn.textContent = option.label;
+    }
+    btn.onclick = () => selectOption(option, btn);
+    grid.appendChild(btn);
+  });
+}
+
+function selectOption(option, btn) {
+  if (questionLocked || btn.classList.contains('correct') || btn.classList.contains('wrong')) return;
+  const isCorrect = currentQ.correctIds.includes(option.id);
+
+  if (currentQ.correctIds.length > 1) {
+    if (isCorrect) {
+      selectedCorrectIds.add(option.id);
+      btn.classList.add('selected-multi');
+      btn.disabled = true;
+      if (selectedCorrectIds.size === currentQ.correctIds.length) {
+        finishQuestion(btn, true);
+      }
+    } else {
+      btn.classList.add('wrong');
+      finishQuestion(btn, false);
+    }
+    return;
+  }
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    finishQuestion(btn, true);
+  } else {
+    btn.classList.add('wrong');
+    finishQuestion(btn, false);
+  }
+}
+
+function startGame() {
+  const group = GROUPS.find(item => item.id === selectedGroupId);
+  if (!group) return;
+  activeSounds = group.kind === 'opw1-sounds'
+    ? [...OPW1_SOUND_ITEMS]
+    : group.kind === 'opw1-vocab'
+      ? sample(OPW1_WORD_ITEMS, 20)
+      : group.sounds ? [...group.sounds] : [];
+  if (activeSounds.length === 0) return;
+  questionQueue = buildQuestionQueueForGroup(group);
+  score = 0;
+  totalQuestions = questionQueue.length;
+  answeredQuestions = 0;
+  questionLocked = false;
+  selectedCorrectIds = new Set();
+  updateProgressDisplay();
+  showScreen('screen-game');
+  nextQuestion();
+}
+
+function nextQuestion() {
+  if (answeredQuestions >= totalQuestions || questionQueue.length === 0) {
+    showEndScreen();
+    return;
+  }
+  const idx = Math.floor(Math.random() * questionQueue.length);
+  currentQ = questionQueue[idx];
+  questionQueue.splice(idx, 1);
+  questionLocked = false;
+  selectedCorrectIds = new Set();
+  renderQuestionPrompt();
+  renderOptions();
+  autoPlayCurrentSound();
+}
+
+function autoPlayCurrentSound() {
+  if (autoPlayTimer) clearTimeout(autoPlayTimer);
+  autoPlayTimer = setTimeout(() => {
+    autoPlayTimer = null;
+    playCurrentSound();
+  }, 250);
+}
+
+function playCurrentSound() {
+  if (!currentQ) return;
+  playSound(currentQ.prompt);
+}
+
+function showEndScreen() {
+  if (autoPlayTimer) {
+    clearTimeout(autoPlayTimer);
+    autoPlayTimer = null;
+  }
+  document.getElementById('end-msg').textContent = `Amazing job! You reached ${score} points!`;
+  showScreen('screen-end');
+}
+
+renderGroups();
+</script>
+</body>
+</html>

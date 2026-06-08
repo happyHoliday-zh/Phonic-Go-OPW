@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#5c6ef8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./mobile-icon.svg" type="image/svg+xml">
+<title>Phonic Go OPW Growth Tree Preview</title>
+<script src="./opw1-data.js"></script>
+<script src="./opw-books-data.js"></script>
+<style>
+  :root {
+    --bg: #f7f8ff;
+    --panel: rgba(255, 255, 255, 0.92);
+    --panel-strong: #ffffff;
+    --text: #26324b;
+    --muted: #7f88a8;
+    --primary: #4e68f0;
+    --primary-2: #7c92ff;
+    --gold: #ffc94d;
+    --gold-2: #ffaf2e;
+    --green: #4ecb8b;
+    --red: #ff6f7d;
+    --sky: #56d3ea;
+    --shadow: 0 20px 50px rgba(78, 104, 240, 0.16);
+    --radius-xl: 28px;
+    --radius-lg: 22px;
+    --radius-md: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Avenir Next", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(circle at 15% 20%, rgba(86, 211, 234, 0.18), transparent 25%),
+      radial-gradient(circle at 85% 10%, rgba(255, 201, 77, 0.18), transparent 22%),
+      radial-gradient(circle at 70% 70%, rgba(78, 104, 240, 0.15), transparent 28%),
+      linear-gradient(180deg, #f7fbff 0%, #eef2ff 45%, #edf8f5 100%);
+    min-height: 100vh;
+  }
+
+  .shell {
+    width: min(1220px, calc(100% - 28px));
+    margin: 0 auto;
+    padding: 28px 0 48px;
+  }
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(255,255,255,0.94), rgba(242,247,255,0.92));
+    border-radius: 34px;
+    box-shadow: var(--shadow);
+    padding: 28px;
+    margin-bottom: 22px;
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: auto -40px -60px auto;
+    width: 220px;
+    height: 220px;
+    background: radial-gradient(circle, rgba(255, 201, 77, 0.2), transparent 70%);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(78, 104, 240, 0.08);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .title {
+    font-size: clamp(32px, 4vw, 54px);
+    line-height: 1;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+  }
+
+  .subtitle {
+    max-width: 720px;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .summary-card {
+    background: var(--panel-strong);
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 16px 36px rgba(78, 104, 240, 0.12);
+  }
+
+  .summary-label {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .summary-value {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .summary-note {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .badge-showcase {
+    margin-top: 18px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.96), rgba(249,252,255,0.92));
+    border-radius: 24px;
+    padding: 18px;
+    box-shadow: 0 16px 36px rgba(78, 104, 240, 0.1);
+  }
+
+  .badge-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .badge-title {
+    font-size: 18px;
+    font-weight: 900;
+  }
+
+  .badge-count {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .badge-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .badge-empty {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    padding: 10px 0 4px;
+  }
+
+  .badge-chip {
+    min-height: 116px;
+    border-radius: 20px;
+    padding: 12px 10px;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+    box-shadow: 0 14px 26px rgba(38, 50, 75, 0.12);
+  }
+
+  .badge-chip.warm { background: linear-gradient(135deg, #ff9d5c, #ff6f7d); }
+  .badge-chip.cool { background: linear-gradient(135deg, #56d3ea, #4e68f0); }
+  .badge-chip.fresh { background: linear-gradient(135deg, #50d58c, #19a96a); }
+  .badge-chip.spark { background: linear-gradient(135deg, #ffc94d, #ff9f2d); }
+
+  .badge-emoji {
+    font-size: 30px;
+    line-height: 1;
+  }
+
+  .badge-name {
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1.35;
+  }
+
+  .badge-book {
+    font-size: 11px;
+    opacity: 0.86;
+    font-weight: 700;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 1.2fr 0.95fr;
+    gap: 22px;
+  }
+
+  .panel {
+    background: var(--panel);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+    overflow: hidden;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 22px 24px 0;
+  }
+
+  .panel-title {
+    font-size: 24px;
+    font-weight: 800;
+  }
+
+  .panel-sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 6px;
+  }
+
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .chip-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    background: rgba(78, 104, 240, 0.1);
+    color: var(--primary);
+  }
+
+  .chip-btn.alt {
+    background: rgba(255, 111, 125, 0.1);
+    color: var(--red);
+  }
+
+  .tree-wrap {
+    position: relative;
+    padding: 22px 18px 26px;
+  }
+
+  .world-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .world-list {
+    position: relative;
+    display: grid;
+    gap: 18px;
+  }
+
+  .world-node {
+    position: relative;
+    width: min(88%, 520px);
+    border: 3px solid transparent;
+    border-radius: 28px;
+    padding: 18px 18px 18px 76px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(242,247,255,0.92));
+    box-shadow: 0 14px 34px rgba(78, 104, 240, 0.12);
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+
+  .world-node:nth-child(odd) { justify-self: start; }
+  .world-node:nth-child(even) { justify-self: end; }
+  .world-node:hover { transform: translateY(-3px); }
+  .world-node.active { border-color: var(--primary); }
+  .world-node.locked {
+    opacity: 0.76;
+    filter: saturate(0.82);
+  }
+
+  .world-badge {
+    position: absolute;
+    left: 16px;
+    top: 16px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    color: white;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    box-shadow: 0 12px 24px rgba(78, 104, 240, 0.22);
+  }
+
+  .world-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .world-name {
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .world-meta {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 6px;
+    line-height: 1.55;
+  }
+
+  .world-stars {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .stars {
+    display: inline-flex;
+    gap: 4px;
+    font-size: 16px;
+    color: rgba(255, 201, 77, 0.3);
+  }
+
+  .stars .on { color: var(--gold); }
+
+  .world-progress {
+    margin-top: 14px;
+    display: grid;
+    gap: 8px;
+  }
+
+  .bar {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: #e8edff;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #56d3ea, #4e68f0);
+  }
+
+  .world-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+
+  .lock-pill,
+  .open-pill,
+  .treasure-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 12px;
+  }
+
+  .lock-pill { background: rgba(255, 111, 125, 0.12); color: var(--red); }
+  .open-pill { background: rgba(78, 203, 139, 0.14); color: #17945c; }
+  .treasure-pill { background: rgba(255, 201, 77, 0.16); color: #c78500; }
+
+  .detail {
+    padding: 20px 20px 24px;
+  }
+
+  .book-hero {
+    background: linear-gradient(135deg, #fff9e8, #f5f8ff);
+    border-radius: 24px;
+    padding: 18px;
+    margin-bottom: 16px;
+    border: 1px solid rgba(255,255,255,0.8);
+  }
+
+  .book-hero-top {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .book-name {
+    font-size: 26px;
+    font-weight: 800;
+  }
+
+  .book-hero-sub {
+    color: var(--muted);
+    line-height: 1.65;
+    margin-top: 8px;
+    font-size: 14px;
+  }
+
+  .book-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .metric {
+    background: rgba(255,255,255,0.9);
+    border-radius: 18px;
+    padding: 12px;
+  }
+
+  .metric-label {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .metric-value {
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .stage-map {
+    position: relative;
+    padding: 12px 4px 0;
+  }
+
+  .stage-svg {
+    position: absolute;
+    inset: 8px 0 0;
+    width: 100%;
+    height: calc(100% - 8px);
+    pointer-events: none;
+  }
+
+  .stage-grid {
+    position: relative;
+    display: grid;
+    gap: 16px;
+  }
+
+  .stage-node {
+    position: relative;
+    width: min(88%, 360px);
+    min-height: 94px;
+    border-radius: 24px;
+    padding: 14px 14px 14px 72px;
+    background: rgba(255,255,255,0.97);
+    box-shadow: 0 14px 32px rgba(78, 104, 240, 0.1);
+    border: 3px solid transparent;
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+
+  .stage-node:nth-child(odd) { justify-self: start; }
+  .stage-node:nth-child(even) { justify-self: end; }
+  .stage-node:hover { transform: translateY(-2px); }
+  .stage-node.focused { border-color: var(--primary); }
+  .stage-node.locked { opacity: 0.55; }
+  .stage-node.treasure {
+    background: linear-gradient(135deg, #fff8e0, #ffffff);
+    border-style: dashed;
+    border-color: rgba(255, 201, 77, 0.55);
+  }
+
+  .stage-node.treasure.ready {
+    border-color: rgba(255, 159, 45, 0.95);
+    box-shadow: 0 16px 36px rgba(255, 159, 45, 0.22);
+  }
+
+  .stage-index {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    width: 44px;
+    height: 44px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 900;
+    color: white;
+    background: linear-gradient(135deg, #56d3ea, #4e68f0);
+  }
+
+  .stage-node.treasure .stage-index {
+    background: linear-gradient(135deg, #ffc94d, #ff9f2d);
+  }
+
+  .stage-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 18px;
+  }
+
+  .stage-desc {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .stage-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .preview-note {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: rgba(78, 104, 240, 0.08);
+    color: var(--primary);
+    font-size: 13px;
+    line-height: 1.6;
+    font-weight: 700;
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(30, 38, 66, 0.4);
+    backdrop-filter: blur(6px);
+    padding: 20px;
+    z-index: 20;
+  }
+
+  .overlay.show { display: flex; }
+
+  .modal {
+    width: min(520px, 100%);
+    background: linear-gradient(180deg, #ffffff, #f7fbff);
+    border-radius: 30px;
+    box-shadow: 0 24px 60px rgba(38, 50, 75, 0.22);
+    padding: 26px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .modal::after {
+    content: "";
+    position: absolute;
+    top: -60px;
+    right: -40px;
+    width: 180px;
+    height: 180px;
+    background: radial-gradient(circle, rgba(255, 201, 77, 0.22), transparent 70%);
+  }
+
+  .modal-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: start;
+  }
+
+  .modal-title {
+    font-size: 28px;
+    font-weight: 900;
+  }
+
+  .modal-sub {
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.65;
+    font-size: 14px;
+  }
+
+  .close-btn {
+    border: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    background: rgba(38, 50, 75, 0.08);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .result-stars {
+    display: flex;
+    gap: 8px;
+    margin: 22px 0 18px;
+    font-size: 32px;
+    color: rgba(255, 201, 77, 0.24);
+  }
+
+  .result-stars .on { color: var(--gold); }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .result-card {
+    background: rgba(244, 248, 255, 0.9);
+    border-radius: 18px;
+    padding: 14px;
+  }
+
+  .result-card .k {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .result-card .v {
+    font-size: 22px;
+    font-weight: 900;
+  }
+
+  .treasure-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 900;
+  }
+
+  .treasure-status.ready {
+    background: rgba(255, 201, 77, 0.18);
+    color: #c78500;
+  }
+
+  .treasure-status.opened {
+    background: rgba(78, 203, 139, 0.16);
+    color: #17945c;
+  }
+
+  .treasure-stage-card {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #fff8e4, #fff3d2);
+  }
+
+  .badge-reveal {
+    margin-top: 18px;
+    padding: 18px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(248,251,255,0.92));
+    display: none;
+    text-align: center;
+  }
+
+  .badge-reveal.show { display: block; }
+
+  .badge-card-large {
+    width: min(100%, 260px);
+    margin: 0 auto;
+    border-radius: 26px;
+    padding: 20px 16px;
+    color: white;
+    box-shadow: 0 18px 38px rgba(38, 50, 75, 0.16);
+  }
+
+  .badge-card-large.warm { background: linear-gradient(135deg, #ff9d5c, #ff6f7d); }
+  .badge-card-large.cool { background: linear-gradient(135deg, #56d3ea, #4e68f0); }
+  .badge-card-large.fresh { background: linear-gradient(135deg, #50d58c, #19a96a); }
+  .badge-card-large.spark { background: linear-gradient(135deg, #ffc94d, #ff9f2d); }
+
+  .badge-card-large .badge-emoji {
+    font-size: 48px;
+    margin-bottom: 10px;
+  }
+
+  .badge-card-large .badge-name {
+    font-size: 18px;
+  }
+
+  .badge-card-large .badge-book {
+    font-size: 13px;
+    margin-top: 6px;
+  }
+
+  .modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .main-btn {
+    border: none;
+    padding: 13px 18px;
+    border-radius: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .main-btn.primary {
+    color: white;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+  }
+
+  .main-btn.secondary {
+    color: var(--primary);
+    background: rgba(78, 104, 240, 0.1);
+  }
+
+  @media (max-width: 980px) {
+    .hero-grid,
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .shell { width: calc(100% - 18px); padding-top: 18px; }
+    .hero,
+    .detail { padding-left: 16px; padding-right: 16px; }
+    .panel-head { padding-left: 16px; padding-right: 16px; }
+    .summary-cards,
+    .result-grid,
+    .book-metrics { grid-template-columns: 1fr; }
+    .world-node,
+    .stage-node { width: 100%; }
+    .title { font-size: 34px; }
+  }
+</style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <div class="eyebrow">Preview Only · 成长树 UI 设计预览</div>
+      <div class="hero-grid">
+        <div>
+          <h1 class="title">Phonic Go OPW<br>成长树冒险地图</h1>
+          <p class="subtitle">
+            这是一版独立预览页：主线只使用 OPW1-OPW5 的 Vocabulary 内容，自动按总词量切分成每关 5-10 个词的小关。
+            每关最高 3 星，每本书累计达到总星数的 70% 才能解锁下一本书。
+          </p>
+        </div>
+        <div class="summary-cards">
+          <div class="summary-card">
+            <div class="summary-label">历史最高正确率</div>
+            <div class="summary-value" id="best-accuracy">0%</div>
+            <div class="summary-note" id="rank-text">本地段位：New Explorer</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">当前已解锁</div>
+            <div class="summary-value" id="unlocked-books">1 / 5</div>
+            <div class="summary-note">本地存档仅保存在当前设备浏览器</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">累计星星</div>
+            <div class="summary-value" id="global-stars">0 / 0</div>
+            <div class="summary-note">按每本书所有小关的最高星级累计</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">当前预览书本</div>
+            <div class="summary-value" id="current-book-name">OPW1</div>
+            <div class="summary-note">点击左侧大关卡片，可切换对应小关地图</div>
+          </div>
+        </div>
+        <div class="badge-showcase">
+          <div class="badge-head">
+            <div class="badge-title">美食徽章收藏墙</div>
+            <div class="badge-count" id="badge-count">0 枚徽章</div>
+          </div>
+          <div class="badge-list" id="badge-list"></div>
+          <div class="badge-empty" id="badge-empty">完成宝箱关后可以开启宝箱，随机获得带有 🌭、🍝 等图案的美食徽章。</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">五本书成长树首页</div>
+            <div class="panel-sub">弯曲路线、锁定大关、宝箱里程碑、已得星/总星、历史最高正确率</div>
+          </div>
+          <div class="action-row">
+            <button class="chip-btn" id="simulate-btn">模拟通关当前小关</button>
+            <button class="chip-btn alt" id="reset-btn">重置本地预览进度</button>
+          </div>
+        </div>
+        <div class="tree-wrap">
+          <svg class="world-svg" viewBox="0 0 640 1100" preserveAspectRatio="none">
+            <path d="M120 90 C 340 40, 520 180, 480 280 C 440 390, 150 360, 150 500 C 150 650, 510 620, 490 760 C 470 900, 180 880, 210 1030"
+              fill="none" stroke="rgba(78,104,240,0.18)" stroke-width="18" stroke-linecap="round" stroke-dasharray="1 22"/>
+            <path d="M120 90 C 340 40, 520 180, 480 280 C 440 390, 150 360, 150 500 C 150 650, 510 620, 490 760 C 470 900, 180 880, 210 1030"
+              fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="8" stroke-linecap="round"/>
+          </svg>
+          <div class="world-list" id="world-list"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">单本书小关地图</div>
+            <div class="panel-sub">每关 5-10 个词，三颗星结算，宝箱节点用于阶段里程碑展示</div>
+          </div>
+        </div>
+        <div class="detail">
+          <div class="book-hero" id="book-hero"></div>
+          <div class="stage-map">
+            <svg class="stage-svg" viewBox="0 0 420 1180" preserveAspectRatio="none">
+              <path d="M80 60 C 280 40, 330 150, 300 240 C 270 340, 110 320, 100 440 C 90 560, 320 540, 320 680 C 320 810, 110 780, 120 930 C 125 1020, 290 1040, 300 1130"
+                fill="none" stroke="rgba(255, 201, 77, 0.22)" stroke-width="16" stroke-linecap="round" stroke-dasharray="1 20"/>
+            </svg>
+            <div class="stage-grid" id="stage-grid"></div>
+          </div>
+          <div class="preview-note">
+            使用说明：点击左侧已解锁大关会直达当前推荐小关；点击右侧已解锁小关会进入正式答题。完成后会自动回到这里，并更新星级、正确率和下一本书解锁状态。
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="overlay" id="result-overlay">
+    <div class="modal">
+      <div class="modal-top">
+        <div>
+          <div class="eyebrow" id="modal-badge">Stage Result</div>
+          <div class="modal-title" id="modal-title">Stage Clear</div>
+          <div class="modal-sub" id="modal-sub">你完成了本小关的 8 个词汇挑战。</div>
+        </div>
+        <button class="close-btn" id="close-modal">×</button>
+      </div>
+      <div class="result-stars" id="result-stars"></div>
+      <div class="result-grid">
+        <div class="result-card">
+          <div class="k">本关正确率</div>
+          <div class="v" id="modal-accuracy">92%</div>
+        </div>
+        <div class="result-card">
+          <div class="k">本关获得星星</div>
+          <div class="v" id="modal-stage-stars">3 / 3</div>
+        </div>
+        <div class="result-card">
+          <div class="k">本书累计星星</div>
+          <div class="v" id="modal-book-stars">14 / 21</div>
+        </div>
+        <div class="result-card">
+          <div class="k">下一本书状态</div>
+          <div class="v" id="modal-unlock">已解锁</div>
+        </div>
+        <div class="result-card treasure-stage-card" id="treasure-stage-card" style="display:none;">
+          <div class="k">宝箱奖励</div>
+          <div class="v" id="modal-treasure">完成后可开启宝箱</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="main-btn primary" id="modal-primary-btn">继续下一关</button>
+        <button class="main-btn secondary" id="close-modal-secondary">返回成长树</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="treasure-overlay">
+    <div class="modal">
+      <div class="modal-top">
+        <div>
+          <div class="eyebrow">Treasure Chest</div>
+          <div class="modal-title" id="treasure-title">宝箱已到手</div>
+          <div class="modal-sub" id="treasure-sub">点击开启，看看这次会获得哪一枚美食徽章。</div>
+        </div>
+        <button class="close-btn" id="close-treasure-modal">×</button>
+      </div>
+      <div class="result-grid">
+        <div class="result-card">
+          <div class="k">来源关卡</div>
+          <div class="v" id="treasure-stage-name">OPW1 · 宝箱关</div>
+        </div>
+        <div class="result-card">
+          <div class="k">奖励类型</div>
+          <div class="v">随机美食徽章</div>
+        </div>
+      </div>
+      <div class="badge-reveal" id="badge-reveal">
+        <div class="badge-card-large warm" id="badge-card-large">
+          <div class="badge-emoji" id="badge-reveal-emoji">🌭</div>
+          <div class="badge-name" id="badge-reveal-name">Hotdog Explorer</div>
+          <div class="badge-book" id="badge-reveal-book">来自 OPW1 宝箱关</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="main-btn primary" id="open-treasure-btn">开启宝箱</button>
+        <button class="main-btn secondary" id="close-treasure-secondary">先收起来</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = 'phonicGo.opw.growthTreePreview.v1';
+const AUTO_START_GROUP_KEY = 'phonicGo.opw.autoStartGroupId';
+const AUTO_START_STAGE_KEY = 'phonicGo.opw.autoStartStage';
+const STAGE_RESULT_KEY = 'phonicGo.opw.stageResult';
+const BADGE_LIBRARY = [
+  { id: 'hotdog-scout', emoji: '🌭', name: 'Hotdog Scout', tone: 'warm' },
+  { id: 'pasta-party', emoji: '🍝', name: 'Pasta Party', tone: 'spark' },
+  { id: 'ramen-wave', emoji: '🍜', name: 'Ramen Wave', tone: 'cool' },
+  { id: 'burger-boost', emoji: '🍔', name: 'Burger Boost', tone: 'warm' },
+  { id: 'pizza-comet', emoji: '🍕', name: 'Pizza Comet', tone: 'fresh' },
+  { id: 'taco-racer', emoji: '🌮', name: 'Taco Racer', tone: 'warm' },
+  { id: 'donut-dream', emoji: '🍩', name: 'Donut Dream', tone: 'spark' },
+  { id: 'cake-cloud', emoji: '🧁', name: 'Cake Cloud', tone: 'cool' },
+  { id: 'sandwich-sun', emoji: '🥪', name: 'Sandwich Sun', tone: 'fresh' },
+  { id: 'fries-flash', emoji: '🍟', name: 'Fries Flash', tone: 'spark' },
+  { id: 'bento-star', emoji: '🍱', name: 'Bento Star', tone: 'cool' },
+  { id: 'rice-moon', emoji: '🍚', name: 'Rice Moon', tone: 'fresh' },
+  { id: 'dumpling-dash', emoji: '🥟', name: 'Dumpling Dash', tone: 'warm' },
+  { id: 'pretzel-pop', emoji: '🥨', name: 'Pretzel Pop', tone: 'spark' },
+  { id: 'waffle-wish', emoji: '🧇', name: 'Waffle Wish', tone: 'cool' },
+  { id: 'pancake-parade', emoji: '🥞', name: 'Pancake Parade', tone: 'warm' },
+  { id: 'icecream-twirl', emoji: '🍦', name: 'Icecream Twirl', tone: 'cool' },
+  { id: 'shaved-ice', emoji: '🍧', name: 'Shaved Ice', tone: 'spark' },
+  { id: 'cookie-bounce', emoji: '🍪', name: 'Cookie Bounce', tone: 'warm' },
+  { id: 'chocolate-charm', emoji: '🍫', name: 'Chocolate Charm', tone: 'fresh' },
+  { id: 'popcorn-party', emoji: '🍿', name: 'Popcorn Party', tone: 'spark' },
+  { id: 'apple-glow', emoji: '🍎', name: 'Apple Glow', tone: 'fresh' },
+  { id: 'banana-beam', emoji: '🍌', name: 'Banana Beam', tone: 'warm' },
+  { id: 'grape-galaxy', emoji: '🍇', name: 'Grape Galaxy', tone: 'cool' },
+  { id: 'watermelon-wave', emoji: '🍉', name: 'Watermelon Wave', tone: 'fresh' },
+  { id: 'strawberry-spark', emoji: '🍓', name: 'Strawberry Spark', tone: 'spark' },
+  { id: 'pineapple-crown', emoji: '🍍', name: 'Pineapple Crown', tone: 'warm' },
+  { id: 'peach-dream', emoji: '🍑', name: 'Peach Dream', tone: 'cool' },
+  { id: 'cherry-cheer', emoji: '🍒', name: 'Cherry Cheer', tone: 'spark' },
+  { id: 'avocado-vibe', emoji: '🥑', name: 'Avocado Vibe', tone: 'fresh' },
+  { id: 'carrot-comet', emoji: '🥕', name: 'Carrot Comet', tone: 'warm' },
+  { id: 'corn-carnival', emoji: '🌽', name: 'Corn Carnival', tone: 'spark' },
+  { id: 'coffee-boost', emoji: '☕', name: 'Coffee Boost', tone: 'warm' },
+  { id: 'bubble-tea-bliss', emoji: '🧋', name: 'Bubble Tea Bliss', tone: 'cool' },
+  { id: 'juice-jump', emoji: '🧃', name: 'Juice Jump', tone: 'fresh' },
+  { id: 'milkshake-magic', emoji: '🥤', name: 'Milkshake Magic', tone: 'spark' }
+];
+const PREVIEW_CONFIG = {
+  minWordsPerStage: 5,
+  maxWordsPerStage: 10,
+  starsPerStage: 3,
+  unlockRatio: 0.7
+};
+
+function normalizeWords() {
+  const books = [];
+
+  books.push({
+    id: 1,
+    title: 'OPW1',
+    subtitle: 'Oxford Phonics World 1',
+    words: (window.OPW1_WORDS || []).map((item, index) => ({
+      id: `opw1-word-${index}`,
+      word: item.word,
+      image: item.image,
+      audio: item.audio,
+      unit: item.unit
+    }))
+  });
+
+  Object.entries(window.OPW_REMOTE_BOOKS || {}).forEach(([rawId, book]) => {
+    const id = Number(rawId);
+    books.push({
+      id,
+      title: `OPW${id}`,
+      subtitle: book.title || `Oxford Phonics World ${id}`,
+      words: (book.wordItems || []).map((item, index) => ({
+        id: `opw${id}-word-${index}`,
+        word: item.word,
+        image: item.image,
+        audio: item.audio,
+        unit: item.unit
+      }))
+    });
+  });
+
+  return books.sort((a, b) => a.id - b.id);
+}
+
+function splitIntoStages(words, bookId) {
+  const total = words.length;
+  const stageCount = Math.ceil(total / PREVIEW_CONFIG.maxWordsPerStage);
+  const baseSize = Math.floor(total / stageCount);
+  const remainder = total % stageCount;
+  const sizes = Array.from({ length: stageCount }, (_, index) => baseSize + (index < remainder ? 1 : 0));
+
+  let cursor = 0;
+  return sizes.map((size, index) => {
+    const stageWords = words.slice(cursor, cursor + size);
+    cursor += size;
+    return {
+      id: `opw${bookId}-stage-${String(index + 1).padStart(2, '0')}`,
+      stageIndex: index + 1,
+      words: stageWords,
+      wordCount: stageWords.length,
+      isTreasure: (index + 1) % 4 === 0
+    };
+  });
+}
+
+function buildBooks() {
+  return normalizeWords().map(book => {
+    const stages = splitIntoStages(book.words, book.id);
+    const totalStars = stages.length * PREVIEW_CONFIG.starsPerStage;
+    return {
+      ...book,
+      stages,
+      totalStars,
+      unlockStars: Math.ceil(totalStars * PREVIEW_CONFIG.unlockRatio)
+    };
+  });
+}
+
+function buildDefaultState(books) {
+  const state = {
+    selectedBookId: 1,
+    bestAccuracy: 0,
+    books: {},
+    stages: {},
+    badges: []
+  };
+
+  books.forEach((book, bookIndex) => {
+    const unlocked = bookIndex === 0;
+    state.books[book.id] = {
+      unlocked,
+      starsEarned: 0,
+      bestAccuracy: 0
+    };
+
+    book.stages.forEach((stage, stageIndex) => {
+      const stageUnlocked = unlocked && stageIndex === 0;
+      state.stages[stage.id] = {
+        unlocked: stageUnlocked,
+        stars: 0,
+        bestAccuracy: 0,
+        treasureReady: false,
+        badge: null
+      };
+    });
+  });
+
+  return state;
+}
+
+function loadState(books) {
+  const base = buildDefaultState(books);
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return base;
+    const parsed = JSON.parse(raw);
+    const merged = {
+      ...base,
+      ...parsed,
+      books: { ...base.books },
+      stages: { ...base.stages }
+    };
+
+    books.forEach((book) => {
+      merged.books[book.id] = {
+        ...base.books[book.id],
+        ...((parsed.books || {})[book.id] || {})
+      };
+      book.stages.forEach((stage) => {
+        merged.stages[stage.id] = {
+          ...base.stages[stage.id],
+          ...((parsed.stages || {})[stage.id] || {})
+        };
+      });
+    });
+
+    if (!books.some(book => book.id === merged.selectedBookId)) {
+      merged.selectedBookId = books[0]?.id || 1;
+    }
+    merged.bestAccuracy = Number.isFinite(Number(merged.bestAccuracy)) ? Number(merged.bestAccuracy) : 0;
+    return merged;
+  } catch (error) {
+    console.warn('Failed to load preview state:', error);
+    return base;
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function getRankText(bestAccuracy) {
+  if (bestAccuracy >= 98) return '本地段位：Legend Explorer';
+  if (bestAccuracy >= 92) return '本地段位：Master Collector';
+  if (bestAccuracy >= 85) return '本地段位：Gold Adventurer';
+  if (bestAccuracy >= 75) return '本地段位：Silver Learner';
+  return '本地段位：New Explorer';
+}
+
+function getBookState(book) {
+  return state.books[book.id] || { unlocked: false, starsEarned: 0, bestAccuracy: 0 };
+}
+
+function getStageState(stage) {
+  return state.stages[stage.id] || { unlocked: false, stars: 0, bestAccuracy: 0, treasureReady: false, badge: null };
+}
+
+function calculateStars(accuracy) {
+  if (accuracy >= 100) return 3;
+  if (accuracy >= 80) return 2;
+  if (accuracy >= 60) return 1;
+  return 0;
+}
+
+function getVocabularyGroupId(bookId) {
+  return 100 + (bookId - 1) * 2 + 2;
+}
+
+function getGrowthTreeEntryUrl() {
+  const path = window.location.pathname || '';
+  if (path.endsWith('/growth-tree-preview.html')) return './growth-tree-preview.html';
+  return './index.html';
+}
+
+function getRecommendedStage(book) {
+  return book.stages.find(stage => {
+    const stageState = getStageState(stage);
+    return stageState.unlocked && stageState.stars === 0;
+  }) || book.stages.find(stage => {
+    const stageState = getStageState(stage);
+    return stageState.unlocked && stageState.stars < PREVIEW_CONFIG.starsPerStage;
+  }) || book.stages.find(stage => getStageState(stage).unlocked) || book.stages[0];
+}
+
+function getNextStage(book, stage) {
+  const currentIndex = book.stages.findIndex(item => item.id === stage.id);
+  if (currentIndex < 0) return stage;
+  for (let index = currentIndex + 1; index < book.stages.length; index += 1) {
+    const candidate = book.stages[index];
+    if (getStageState(candidate).unlocked) return candidate;
+  }
+  return stage;
+}
+
+function launchStage(book, stage) {
+  if (!book || !stage) return;
+  const stageState = getStageState(stage);
+  if (!stageState.unlocked) return;
+
+  const payload = {
+    bookId: book.id,
+    groupId: getVocabularyGroupId(book.id),
+    stageId: stage.id,
+    stageWordIds: stage.words.map(item => item.id),
+    stageWordCount: stage.wordCount,
+    returnTo: getGrowthTreeEntryUrl()
+  };
+
+  state.selectedBookId = book.id;
+  saveState();
+  sessionStorage.setItem(AUTO_START_GROUP_KEY, String(payload.groupId));
+  sessionStorage.setItem(AUTO_START_STAGE_KEY, JSON.stringify(payload));
+  window.location.href = './play.html';
+}
+
+function refreshUnlocks() {
+  books.forEach((book, index) => {
+    const bookState = getBookState(book);
+    if (index === 0) {
+      bookState.unlocked = true;
+    } else {
+      const prevBook = books[index - 1];
+      const prevState = getBookState(prevBook);
+      bookState.unlocked = prevState.starsEarned >= prevBook.unlockStars;
+    }
+
+    let earned = 0;
+    book.stages.forEach((stage, stageIndex) => {
+      const stageState = getStageState(stage);
+      if (!stage.isTreasure) {
+        stageState.treasureReady = false;
+      } else if (stageState.badge) {
+        stageState.treasureReady = false;
+      } else if (stageState.stars > 0) {
+        stageState.treasureReady = true;
+      }
+      earned += stageState.stars;
+      if (stageIndex === 0) {
+        stageState.unlocked = bookState.unlocked;
+      } else {
+        const prevStage = book.stages[stageIndex - 1];
+        const prevStageState = getStageState(prevStage);
+        stageState.unlocked = bookState.unlocked && prevStageState.stars > 0;
+      }
+    });
+    bookState.starsEarned = earned;
+    bookState.bestAccuracy = Math.max(0, ...book.stages.map(stage => getStageState(stage).bestAccuracy || 0));
+  });
+
+  state.bestAccuracy = Math.max(0, ...books.map(book => getBookState(book).bestAccuracy || 0));
+}
+
+function totalStarsSummary() {
+  const total = books.reduce((sum, book) => sum + book.totalStars, 0);
+  const earned = books.reduce((sum, book) => sum + getBookState(book).starsEarned, 0);
+  return { total, earned };
+}
+
+function renderBadges() {
+  const list = document.getElementById('badge-list');
+  const empty = document.getElementById('badge-empty');
+  const badges = Array.isArray(state.badges) ? state.badges : [];
+  document.getElementById('badge-count').textContent = `${badges.length} 枚徽章`;
+  list.innerHTML = '';
+
+  if (badges.length === 0) {
+    empty.style.display = 'block';
+    return;
+  }
+
+  empty.style.display = 'none';
+  badges.forEach((badge) => {
+    const node = document.createElement('article');
+    node.className = `badge-chip ${badge.tone || 'warm'}`;
+    node.innerHTML = `
+      <div class="badge-emoji">${badge.emoji}</div>
+      <div class="badge-name">${badge.name}</div>
+      <div class="badge-book">${badge.bookTitle || 'Treasure Reward'}</div>
+    `;
+    list.appendChild(node);
+  });
+}
+
+function renderSummary() {
+  refreshUnlocks();
+  const unlockedCount = books.filter(book => getBookState(book).unlocked).length;
+  const starSummary = totalStarsSummary();
+  const selectedBook = books.find(book => book.id === state.selectedBookId) || books[0];
+
+  document.getElementById('best-accuracy').textContent = `${state.bestAccuracy || 0}%`;
+  document.getElementById('rank-text').textContent = getRankText(state.bestAccuracy || 0);
+  document.getElementById('unlocked-books').textContent = `${unlockedCount} / ${books.length}`;
+  document.getElementById('global-stars').textContent = `${starSummary.earned} / ${starSummary.total}`;
+  document.getElementById('current-book-name').textContent = selectedBook.title;
+  renderBadges();
+}
+
+function renderWorlds() {
+  const container = document.getElementById('world-list');
+  container.innerHTML = '';
+
+  books.forEach(book => {
+    const bookState = getBookState(book);
+    const completedStages = book.stages.filter(stage => getStageState(stage).stars > 0).length;
+    const starsPreview = Array.from({ length: 3 }, (_, index) => index < Math.min(3, Math.round((bookState.starsEarned / Math.max(1, book.totalStars)) * 3)));
+    const node = document.createElement('article');
+    node.className = `world-node${bookState.unlocked ? '' : ' locked'}${state.selectedBookId === book.id ? ' active' : ''}`;
+    node.innerHTML = `
+      <div class="world-badge">${book.title.replace('OPW', '')}</div>
+      <div class="world-top">
+        <div>
+          <div class="world-name">${book.title}</div>
+          <div class="world-meta">${book.subtitle}<br>${book.stages.length} 个小关 · 自动切分 ${PREVIEW_CONFIG.minWordsPerStage}-${PREVIEW_CONFIG.maxWordsPerStage} 个词</div>
+        </div>
+        <div class="world-stars">
+          <div class="stars">${starsPreview.map(on => `<span class="${on ? 'on' : ''}">★</span>`).join('')}</div>
+          <div class="world-meta">${bookState.starsEarned} / ${book.totalStars}</div>
+        </div>
+      </div>
+      <div class="world-progress">
+        <div class="bar"><div class="bar-fill" style="width:${Math.min(100, (bookState.starsEarned / book.totalStars) * 100)}%"></div></div>
+      </div>
+      <div class="world-foot">
+        <span>${completedStages}/${book.stages.length} 小关已点亮</span>
+        ${
+          bookState.unlocked
+            ? `<span class="open-pill">已解锁 · 需 ${book.unlockStars} 星晋级</span>`
+            : `<span class="lock-pill">锁定中 · 需上一书达 ${Math.ceil(books[book.id - 2]?.totalStars * PREVIEW_CONFIG.unlockRatio || 0)} 星</span>`
+        }
+      </div>
+    `;
+    node.onclick = () => {
+      if (bookState.unlocked) {
+        state.selectedBookId = book.id;
+        saveState();
+        renderAll();
+        return;
+      }
+      state.selectedBookId = book.id;
+      saveState();
+      renderAll();
+    };
+    container.appendChild(node);
+  });
+}
+
+function renderBookDetail() {
+  const book = books.find(item => item.id === state.selectedBookId) || books[0];
+  const bookState = getBookState(book);
+  const hero = document.getElementById('book-hero');
+  hero.innerHTML = `
+    <div class="book-hero-top">
+      <div>
+        <div class="eyebrow">Book ${book.id} · Vocabulary Mainline</div>
+        <div class="book-name">${book.title}</div>
+        <div class="book-hero-sub">主线按词汇推进，每关自动切分 5-10 个词；本书累计达到 <strong>${book.unlockStars}</strong> 星后才可解锁下一本书。</div>
+      </div>
+      <div class="${bookState.unlocked ? 'open-pill' : 'lock-pill'}">${bookState.unlocked ? '可挑战' : '未解锁'}</div>
+    </div>
+    <div class="book-metrics">
+      <div class="metric">
+        <div class="metric-label">已得星 / 总星</div>
+        <div class="metric-value">${bookState.starsEarned} / ${book.totalStars}</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">晋级阈值</div>
+        <div class="metric-value">${book.unlockStars} 星</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">历史最佳正确率</div>
+        <div class="metric-value">${bookState.bestAccuracy || 0}%</div>
+      </div>
+    </div>
+  `;
+
+  const grid = document.getElementById('stage-grid');
+  grid.innerHTML = '';
+  book.stages.forEach(stage => {
+    const stageState = getStageState(stage);
+    const node = document.createElement('article');
+    node.className = `stage-node${stageState.unlocked ? '' : ' locked'}${stage.isTreasure ? ' treasure' : ''}`;
+    if (stage.isTreasure && stageState.treasureReady) node.classList.add('ready');
+    node.innerHTML = `
+      <div class="stage-index">${stage.isTreasure ? '🎁' : stage.stageIndex}</div>
+      <div class="stage-title">
+        <span>${stage.isTreasure ? `宝箱关 ${stage.stageIndex}` : `小关 ${stage.stageIndex}`}</span>
+        <span class="stars">
+          ${Array.from({ length: 3 }, (_, index) => `<span class="${index < stageState.stars ? 'on' : ''}">★</span>`).join('')}
+        </span>
+      </div>
+      <div class="stage-desc">${stage.wordCount} 个词汇 · ${stage.words.slice(0, 3).map(item => item.word).join(' / ')}${stage.wordCount > 3 ? ' ...' : ''}</div>
+      <div class="stage-foot">
+        <span>${
+          stage.isTreasure
+            ? (stageState.badge
+              ? '<span class="treasure-status opened">打开过宝箱</span>'
+              : stageState.treasureReady
+                ? '<span class="treasure-status ready">待开启</span>'
+                : (stageState.unlocked ? '已解锁' : '待解锁'))
+            : (stageState.unlocked ? '已解锁' : '待解锁')
+        }</span>
+        <span>${stageState.bestAccuracy ? `最佳 ${stageState.bestAccuracy}%` : '未挑战'}</span>
+      </div>
+    `;
+    node.onclick = () => {
+      if (!stageState.unlocked) return;
+      if (stage.isTreasure && stageState.stars > 0) {
+        openTreasureModal(book, stage);
+        return;
+      }
+      launchStage(book, stage);
+    };
+    grid.appendChild(node);
+  });
+}
+
+function openResultPreview(book, stage, result) {
+  const stageState = getStageState(stage);
+  const accuracy = result && Number.isFinite(result.accuracy) ? result.accuracy : (stageState.bestAccuracy || 0);
+  const stars = result && Number.isFinite(result.stars) ? result.stars : calculateStars(accuracy);
+  const nextUnlocked = book.id < books.length && getBookState(books[book.id]).unlocked;
+  const nextStage = getNextStage(book, stage);
+  const primaryButton = document.getElementById('modal-primary-btn');
+
+  document.getElementById('modal-badge').textContent = result ? (stage.isTreasure ? 'Treasure Stage Result' : 'Stage Result') : 'Stage Preview';
+  document.getElementById('modal-title').textContent = stage.isTreasure ? '宝箱节点完成' : `${book.title} · 小关 ${stage.stageIndex}`;
+  document.getElementById('modal-sub').textContent = result
+    ? `本关共 ${stage.wordCount} 个词汇，正式游戏结果已经回写到成长树。`
+    : `本关共 ${stage.wordCount} 个词汇，点击下方按钮可进入正式答题。`;
+  document.getElementById('modal-accuracy').textContent = `${accuracy}%`;
+  document.getElementById('modal-stage-stars').textContent = `${stars} / 3`;
+  document.getElementById('modal-book-stars').textContent = `${getBookState(book).starsEarned} / ${book.totalStars}`;
+  document.getElementById('modal-unlock').textContent = nextUnlocked ? '下一本已解锁' : `还差 ${Math.max(0, book.unlockStars - getBookState(book).starsEarned)} 星`;
+  document.getElementById('result-stars').innerHTML = Array.from({ length: 3 }, (_, index) => `<span class="${index < stars ? 'on' : ''}">★</span>`).join('');
+  const treasureCard = document.getElementById('treasure-stage-card');
+  const treasureText = document.getElementById('modal-treasure');
+  if (stage.isTreasure) {
+    treasureCard.style.display = 'block';
+    treasureText.textContent = stageState.badge
+      ? `已获得徽章：${stageState.badge.name}`
+      : stageState.treasureReady
+        ? '宝箱已掉落，返回后可开启'
+        : '完成后可开启宝箱';
+  } else {
+    treasureCard.style.display = 'none';
+  }
+  primaryButton.textContent = result && nextStage.id !== stage.id ? `进入第 ${nextStage.stageIndex} 关` : (result ? '再玩一次' : '开始本关');
+  primaryButton.onclick = () => launchStage(book, result && nextStage.id !== stage.id ? nextStage : stage);
+  document.getElementById('result-overlay').classList.add('show');
+}
+
+function closeResultPreview() {
+  document.getElementById('result-overlay').classList.remove('show');
+}
+
+function simulateCurrentStageClear() {
+  const book = books.find(item => item.id === state.selectedBookId) || books[0];
+  const target = book.stages.find(stage => {
+    const stageState = getStageState(stage);
+    return stageState.unlocked && stageState.stars < 3;
+  }) || book.stages.find(stage => getStageState(stage).unlocked) || book.stages[0];
+
+  if (!target) return;
+
+  const stageState = getStageState(target);
+  if (!stageState.stars) {
+    stageState.stars = 1;
+  }
+  stageState.bestAccuracy = Math.max(stageState.bestAccuracy || 0, 78 + stageState.stars * 7);
+  if (target.isTreasure && !stageState.badge) {
+    stageState.treasureReady = true;
+  }
+  refreshUnlocks();
+  saveState();
+  renderAll();
+  openResultPreview(book, target);
+}
+
+function resetPreviewState() {
+  state = buildDefaultState(books);
+  saveState();
+  renderAll();
+}
+
+function pickRandomBadge() {
+  return BADGE_LIBRARY[Math.floor(Math.random() * BADGE_LIBRARY.length)];
+}
+
+function closeTreasureModal() {
+  document.getElementById('treasure-overlay').classList.remove('show');
+}
+
+function openTreasureModal(book, stage) {
+  const stageState = getStageState(stage);
+  document.getElementById('treasure-title').textContent = stageState.badge ? '打开过的宝箱' : '宝箱已到手';
+  document.getElementById('treasure-sub').textContent = stageState.badge
+    ? '这枚美食徽章已经收入你的收藏墙，这个宝箱已经打开过了。'
+    : '点击开启，看看这次会获得哪一枚美食徽章。';
+  document.getElementById('treasure-stage-name').textContent = `${book.title} · 宝箱关 ${stage.stageIndex}`;
+  document.getElementById('badge-reveal').classList.toggle('show', Boolean(stageState.badge));
+
+  if (stageState.badge) {
+    renderBadgeReveal(stageState.badge);
+    document.getElementById('open-treasure-btn').textContent = '打开过宝箱';
+    document.getElementById('open-treasure-btn').disabled = true;
+  } else {
+    document.getElementById('open-treasure-btn').textContent = '开启宝箱';
+    document.getElementById('open-treasure-btn').disabled = false;
+  }
+
+  document.getElementById('open-treasure-btn').onclick = () => unlockTreasureBadge(book, stage);
+  document.getElementById('treasure-overlay').classList.add('show');
+}
+
+function renderBadgeReveal(badge) {
+  const card = document.getElementById('badge-card-large');
+  card.className = `badge-card-large ${badge.tone || 'warm'}`;
+  document.getElementById('badge-reveal-emoji').textContent = badge.emoji;
+  document.getElementById('badge-reveal-name').textContent = badge.name;
+  document.getElementById('badge-reveal-book').textContent = badge.bookTitle || 'Treasure Reward';
+  document.getElementById('badge-reveal').classList.add('show');
+}
+
+function unlockTreasureBadge(book, stage) {
+  const stageState = getStageState(stage);
+  if (stageState.badge) {
+    renderBadgeReveal(stageState.badge);
+    return;
+  }
+
+  const template = pickRandomBadge();
+  const badge = {
+    id: `${stage.id}-${template.id}`,
+    name: template.name,
+    emoji: template.emoji,
+    tone: template.tone,
+    stageId: stage.id,
+    bookId: book.id,
+    bookTitle: `${book.title} 宝箱`
+  };
+
+  stageState.badge = badge;
+  stageState.treasureReady = false;
+  state.badges = Array.isArray(state.badges) ? state.badges : [];
+  state.badges.unshift(badge);
+  saveState();
+  renderAll();
+  renderBadgeReveal(badge);
+  document.getElementById('treasure-title').textContent = '获得新徽章';
+  document.getElementById('treasure-sub').textContent = '这枚美食徽章已经加入首页收藏墙。';
+  document.getElementById('open-treasure-btn').textContent = '已领取';
+  document.getElementById('open-treasure-btn').disabled = true;
+}
+
+function findPendingTreasure() {
+  for (const book of books) {
+    const pending = book.stages.find(stage => {
+      const stageState = getStageState(stage);
+      return stage.isTreasure && stageState.unlocked && stageState.stars > 0 && !stageState.badge;
+    });
+    if (pending) return { book, stage: pending };
+  }
+  return null;
+}
+
+function applyPendingStageResult() {
+  try {
+    const raw = sessionStorage.getItem(STAGE_RESULT_KEY);
+    if (!raw) return null;
+    sessionStorage.removeItem(STAGE_RESULT_KEY);
+    const result = JSON.parse(raw);
+    const book = books.find(item => item.id === Number(result.bookId));
+    if (!book) return null;
+    const stage = book.stages.find(item => item.id === result.stageId);
+    if (!stage) return null;
+
+    const stageState = getStageState(stage);
+    if (!stageState.stars) {
+      stageState.stars = Number(result.stars) || 0;
+    }
+    stageState.bestAccuracy = Math.max(stageState.bestAccuracy || 0, Number(result.accuracy) || 0);
+    if (stage.isTreasure && !stageState.badge) {
+      stageState.treasureReady = true;
+    }
+    state.selectedBookId = book.id;
+    refreshUnlocks();
+    saveState();
+    return { book, stage, result };
+  } catch (error) {
+    console.warn('Failed to apply stage result:', error);
+    sessionStorage.removeItem(STAGE_RESULT_KEY);
+    return null;
+  }
+}
+
+function renderAll() {
+  renderSummary();
+  renderWorlds();
+  renderBookDetail();
+}
+
+const books = buildBooks();
+let state = loadState(books);
+const pendingStageResult = applyPendingStageResult();
+saveState();
+renderAll();
+if (pendingStageResult) {
+  openResultPreview(pendingStageResult.book, pendingStageResult.stage, pendingStageResult.result);
+  if (pendingStageResult.stage.isTreasure && getStageState(pendingStageResult.stage).treasureReady) {
+    setTimeout(() => {
+      closeResultPreview();
+      openTreasureModal(pendingStageResult.book, pendingStageResult.stage);
+    }, 250);
+  }
+} else {
+  const pendingTreasure = findPendingTreasure();
+  if (pendingTreasure) {
+    setTimeout(() => {
+      openTreasureModal(pendingTreasure.book, pendingTreasure.stage);
+    }, 180);
+  }
+}
+
+document.getElementById('simulate-btn').onclick = simulateCurrentStageClear;
+document.getElementById('reset-btn').onclick = resetPreviewState;
+document.getElementById('close-modal').onclick = closeResultPreview;
+document.getElementById('close-modal-secondary').onclick = closeResultPreview;
+document.getElementById('close-treasure-modal').onclick = closeTreasureModal;
+document.getElementById('close-treasure-secondary').onclick = closeTreasureModal;
+document.getElementById('result-overlay').onclick = (event) => {
+  if (event.target.id === 'result-overlay') closeResultPreview();
+};
+document.getElementById('treasure-overlay').onclick = (event) => {
+  if (event.target.id === 'treasure-overlay') closeTreasureModal();
+};
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((error) => {
+      console.warn('Service worker register failed:', error);
+    });
+  });
+}
+</script>
+</body>
+</html>

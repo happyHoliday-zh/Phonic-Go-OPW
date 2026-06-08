@@ -1,0 +1,24 @@
+{
+  "name": "Phonic Go OPW",
+  "short_name": "Phonic Go",
+  "description": "Oxford Phonics World growth tree mobile game.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f0f4ff",
+  "theme_color": "#5c6ef8",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./mobile-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./mobile-icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
